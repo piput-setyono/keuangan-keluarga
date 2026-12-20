@@ -4,7 +4,7 @@ Aplikasi web **gratis** untuk mencatat keuangan keluarga. Data setiap keluarga t
 
 - 🌐 Aplikasi: https://piput-setyono.github.io/keuangan-keluarga/
 - 📖 Panduan pengguna: [`bantuan.html`](bantuan.html)
-- 🛠️ Panduan publikasi/pengembang: [`PANDUAN-PUBLIKASI.md`](PANDUAN-PUBLIKASI.md)
+- 🛠️ Panduan pemasangan lengkap (Google Cloud, config, registry, uji coba, pemecahan masalah): [`PANDUAN-LENGKAP.md`](PANDUAN-LENGKAP.md)
 
 ## Fitur
 Banyak rekening, e-wallet & uang tunai · transfer dengan biaya admin otomatis · input suara, foto struk & impor mutasi (Gemini, kunci milik keluarga) · Pos (harian, tabungan, dana darurat, dana kegiatan) & celengan bertarget · cocokkan saldo (hitung per pecahan) · laporan boros/hemat, tak terduga, siapa paling boros · multi-anggota keluarga · PWA.
@@ -18,4 +18,4 @@ Banyak rekening, e-wallet & uang tunai · transfer dengan biaya admin otomatis �
 | `config.js` | **Satu-satunya file konfigurasi** (Client ID, API key, App ID, kontak) |
 | `registry/registry.gs` | Opsional: Apps Script pencatat email kepala keluarga |
 
-Konfigurasi lengkap ada di [`PANDUAN-PUBLIKASI.md`](PANDUAN-PUBLIKASI.md).
+Langkah pemasangan lengkap ada di [`PANDUAN-LENGKAP.md`](PANDUAN-LENGKAP.md).
