@@ -10,7 +10,7 @@ const REGISTRY_URL    = '';                  // Opsional: URL web app registry.g
 // Identitas yang tampil di halaman beranda, privasi, ketentuan, dan bantuan
 const INFO_APLIKASI = {
   nama: 'Keuangan Keluarga',
-  pengembang: 'ISI NAMA PENGEMBANG',
-  email: 'ISI-EMAIL-KONTAK@gmail.com',
+  pengembang: 'PT Naredu Futura Prima Solusi (dalam proses pendirian)', // hapus keterangan dalam kurung setelah SK Kemenkum terbit
+  email: 'naredu.solusi@gmail.com',
   berlakuSejak: '20 Desember 2026'
 };

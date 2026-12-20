@@ -21,7 +21,7 @@ Yang masih perlu Anda kerjakan (±1 jam):
 | **H** | Pemecahan masalah | Bila ada error |
 | **I** | Memperbaiki kesalahan / mulai ulang | Bila ada langkah yang keliru |
 
-> Gunakan **satu akun Gmail pribadi yang sama** untuk semua langkah A–E dan G (bukan akun kampus). Catat setiap nilai di **Lembar Isian** pada bagian akhir.
+> Gunakan **satu akun yang sama, yaitu `naredu.solusi@gmail.com`**, untuk semua langkah A–E dan G (Google Cloud, Apps Script registry, Search Console). Dengan begitu kepemilikan aplikasi melekat pada akun usaha, bukan akun pribadi atau kampus. Catat setiap nilai di **Lembar Isian** pada bagian akhir.
 
 ---
 
@@ -44,9 +44,9 @@ Menu ini bernama **Google Auth Platform**. Di tampilan lama namanya *APIs & Serv
 
 1. ☰ › **Google Auth Platform** › **Get started**.
    - App name: `Keuangan Keluarga`
-   - User support email: email Anda
+   - User support email: `naredu.solusi@gmail.com`
    - Audience: **External**
-   - Contact information: email Anda › setujui kebijakan › **Create**
+   - Contact information: `naredu.solusi@gmail.com` › setujui kebijakan › **Create**
 2. **Branding**: isi lalu **Save**.
    | Kolom | Isi |
    |---|---|
@@ -97,8 +97,8 @@ const REGISTRY_URL    = '';   // diisi setelah bagian E (boleh kosong)
 
 const INFO_APLIKASI = {
   nama: 'Keuangan Keluarga',
-  pengembang: 'Nama Anda',
-  email: 'email-kontak@gmail.com',
+  pengembang: 'PT Naredu Futura Prima Solusi (dalam proses pendirian)',
+  email: 'naredu.solusi@gmail.com',
   berlakuSejak: '20 Desember 2026'
 };
 ```
@@ -201,8 +201,8 @@ Lakukan setelah uji coba lancar.
 | Client ID → `GOOGLE_CLIENT_ID` | C1 | |
 | API key → `GOOGLE_API_KEY` | C2 | |
 | Registry URL → `REGISTRY_URL` | E5 | |
-| Nama pengembang | – | |
-| Email kontak | – | |
+| Nama pengembang | – | PT Naredu Futura Prima Solusi (dalam proses pendirian) ✔ sudah diisi |
+| Email kontak | – | naredu.solusi@gmail.com ✔ sudah diisi |
 
 Nilai-nilai di atas **tidak rahasia** (semua akan tampil di situs), jadi aman dikirim ke Claude untuk diisikan. Yang **rahasia** dan tidak boleh dibagikan adalah **password akun Google** dan **kunci Gemini keluarga**.
 
