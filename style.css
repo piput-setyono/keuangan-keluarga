@@ -239,3 +239,8 @@ input, select, textarea { font-size: 16px; } /* cegah zoom otomatis iOS saat fok
 .lokasi-pilih.kosong { color: var(--text2); background: transparent; border-color: var(--line); }
 #btnFolderUtama { display: inline-block; margin-top: 8px; color: var(--brand); font-weight: 400; }
 .step p, .step .lokasi-pilih { font-weight: 400; }
+
+.inapp { text-align: left; background: #fff6e0; color: #5c4100; border: 1px solid #f0d48a; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+.inapp .btn { margin-top: 8px; }
+@media (prefers-color-scheme: dark) { .inapp { background: #3a2f12; color: #f0d48a; border-color: #6b5520; } }
+a.btn { display: inline-block; text-align: center; text-decoration: none; } a.btn.block { display: block; }

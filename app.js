@@ -240,8 +240,31 @@ async function bukaBuku() {
   }
 }
 function keluarLokal() { Store.logout(); S.user = null; layarLogin('masuk'); }
+/** Google memblokir login OAuth di browser bawaan aplikasi (WebView) seperti WA/IG/FB/TikTok (error 403 disallowed_useragent). */
+function cekInApp() {
+  const ua = navigator.userAgent || '';
+  const android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  const app = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter|MicroMessenger/i.test(ua);
+  const webviewAndroid = android && /; wv\)/.test(ua);
+  const webviewIOS = ios && !/Safari\//.test(ua) && !navigator.standalone;
+  if (!(app || webviewAndroid || webviewIOS)) return;
+  $('#inapp').hidden = false;
+  const url = location.href.split('#')[0];
+  if (android) {
+    const b = $('#btnChrome'); b.hidden = false;
+    b.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    $('#inappLangkah').innerHTML = 'Bila tombol di atas tidak berfungsi: ketuk menu <b>⋮</b> di pojok kanan atas › <b>Buka di Chrome</b> / <b>Buka di browser</b>.';
+  } else {
+    $('#inappLangkah').innerHTML = 'Ketuk ikon <b>⋯</b> atau <b>Bagikan</b> › <b>Buka di Safari</b> / <b>Buka di browser</b>. Atau salin link lalu tempel di Safari.';
+  }
+  $('#btnSalinLink').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('Link disalin. Tempel di Chrome/Safari.'); }
+    catch (e) { prompt('Salin link ini, lalu buka di Chrome/Safari:', url); }
+  };
+}
 function pasangLogin() {
   $('#btnMasuk').onclick = () => aksiLogin(async () => { await Store.login('select_account'); await masukBuku(); });
+  cekInApp();
   $('#btnLanjut').onclick = () => aksiLogin(async () => { await Store.login(''); await masukBuku(); });
   let lokasi = null;
   const judulBuku = () => { const n = $('#lgKeluarga').value.trim() || 'Keluarga …'; return /^keluarga\b/i.test(n) ? 'Keuangan ' + n : 'Keuangan Keluarga ' + n; };
