@@ -243,11 +243,26 @@ function keluarLokal() { Store.logout(); S.user = null; layarLogin('masuk'); }
 function pasangLogin() {
   $('#btnMasuk').onclick = () => aksiLogin(async () => { await Store.login('select_account'); await masukBuku(); });
   $('#btnLanjut').onclick = () => aksiLogin(async () => { await Store.login(''); await masukBuku(); });
+  let lokasi = null;
+  const setLokasi = (l) => {
+    lokasi = l;
+    $('#lgLokasi').className = 'lokasi-pilih' + (l ? '' : ' kosong');
+    $('#lgLokasi').innerHTML = l ? `📁 <b>${esc(l.nama)}</b><br><span class="muted small">${l.id === 'root' ? 'Akan dibuat folder baru di My Drive' : 'Spreadsheet & folder Bukti Transaksi dibuat di dalam folder ini'}</span>` : '📁 Belum dipilih';
+    $('#btnBuat').disabled = !l;
+  };
+  $('#btnPilihFolder').onclick = () => aksiLogin(async () => setLokasi(await Store.pilihFolder('')));
+  $('#btnPakaiLink').onclick = () => aksiLogin(async () => {
+    const id = Store.idDariLink($('#lgLinkFolder').value);
+    if (!id) throw new Error('Link folder tidak dikenali. Salin dari Drive: buka folder › Bagikan › Salin link.');
+    setLokasi(await Store.pilihFolder(id));
+  });
+  $('#btnFolderUtama').onclick = (e) => { e.preventDefault(); setLokasi({ id: 'root', nama: 'My Drive (folder utama)' }); };
   $('#btnBuat').onclick = () => aksiLogin(async () => {
     const nama = $('#lgKeluarga').value.trim();
     if (!nama) throw new Error('Isi nama keluarga, mis. "Keluarga Setyono".');
-    await Store.buatBuku(nama); await bukaBuku();
-    toast('Buku keuangan dibuat di Google Drive Anda ✓');
+    if (!lokasi) throw new Error('Pilih dulu lokasi folder di Google Drive.');
+    await Store.buatBuku(nama, lokasi); await bukaBuku();
+    toast('Buku keuangan dibuat di folder ' + lokasi.nama + ' ✓');
   });
   const pilih = (ids) => aksiLogin(async () => { await Store.bukaDariPicker(ids); await bukaBuku(); });
   $('#btnUndangan').onclick = () => pilih([URLP.get('buku'), URLP.get('folder')].filter(Boolean).join(','));

@@ -232,3 +232,10 @@ input, select, textarea { font-size: 16px; } /* cegah zoom otomatis iOS saat fok
 .lok { display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); min-height: 52px; }
 .lok:last-child { border-bottom: 0; }
 .lok .ic { font-size: 20px; } .lok .go { margin-left: auto; color: var(--brand); }
+
+.step { display: block; font-size: 13px; color: var(--text); font-weight: 600; margin: 10px 0; }
+.step input { font-weight: 400; }
+.lokasi-pilih { border: 1px dashed var(--brand); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 14px; font-weight: 400; background: var(--brand-weak); }
+.lokasi-pilih.kosong { color: var(--text2); background: transparent; border-color: var(--line); }
+#btnFolderUtama { display: inline-block; margin-top: 8px; color: var(--brand); font-weight: 400; }
+.step p, .step .lokasi-pilih { font-weight: 400; }

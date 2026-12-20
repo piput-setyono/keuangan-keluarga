@@ -140,6 +140,40 @@ const Store = (() => {
     });
   }
 
+  /** Ambil ID folder dari link Google Drive (atau ID polos). */
+  function idDariLink(teks) {
+    const t = String(teks || '').trim();
+    const m = t.match(/\/folders\/([-\w]{15,})/) || t.match(/[?&]id=([-\w]{15,})/) || t.match(/^([-\w]{15,})$/);
+    return m ? m[1] : '';
+  }
+  /**
+   * Kepala keluarga memilih folder lokasi buku keuangan lewat Google Picker.
+   * Dengan izin drive.file, memilih di Picker inilah yang memberi aplikasi akses ke folder tsb.
+   * idAwal (opsional, dari link yang ditempel) membuat Picker langsung menampilkan folder itu.
+   */
+  async function pilihFolder(idAwal) {
+    await muatPicker();
+    return new Promise((ok, no) => {
+      const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS)
+        .setMimeTypes('application/vnd.google-apps.folder').setIncludeFolders(true).setSelectFolderEnabled(true);
+      if (idAwal) view.setFileIds(idAwal);
+      const shared = new google.picker.DocsView(google.picker.ViewId.FOLDERS).setEnableDrives(true)
+        .setMimeTypes('application/vnd.google-apps.folder').setIncludeFolders(true).setSelectFolderEnabled(true);
+      const b = new google.picker.PickerBuilder().addView(view);
+      if (!idAwal) b.addView(shared);
+      b.enableFeature(google.picker.Feature.SUPPORT_DRIVES)
+        .setOAuthToken(token).setDeveloperKey(GOOGLE_API_KEY).setAppId(GOOGLE_APP_ID).setLocale('id')
+        .setTitle(idAwal ? 'Konfirmasi folder lokasi buku keuangan' : 'Pilih folder lokasi buku keuangan')
+        .setCallback((d) => {
+          if (d.action === google.picker.Action.PICKED) {
+            const f = (d.docs || [])[0];
+            if (!f || f.mimeType !== 'application/vnd.google-apps.folder') return no(new Error('Yang dipilih harus berupa folder.'));
+            ok({ id: f.id, nama: f.name || 'Folder pilihan' });
+          } else if (d.action === google.picker.Action.CANCEL) no(new Error('Pemilihan folder dibatalkan.'));
+        }).build().setVisible(true);
+    });
+  }
+
   // ------------------------------------------------------------ Sheets helper
   const rng = (s) => encodeURIComponent(s);
   async function bacaSemua() {
@@ -236,19 +270,23 @@ const Store = (() => {
 
   // ------------------------------------------------------------ buku: buat / buka / daftar
   /** Kepala keluarga membuat buku baru di Drive-nya sendiri. */
-  async function buatBuku(namaKeluarga) {
+  async function buatBuku(namaKeluarga, lokasi) {
+    if (!lokasi || !lokasi.id) err('Pilih dulu folder lokasi buku keuangan.');
     const nk = (namaKeluarga || me.nama).trim();
     const judul = /^keluarga\b/i.test(nk) ? 'Keuangan ' + nk : 'Keuangan Keluarga ' + nk;
     const ss = await gfetch(SH, { body: { properties: { title: judul, locale: 'id_ID', timeZone: 'Asia/Jakarta' },
       sheets: Object.keys(SHEETS).map((t, i) => ({ properties: { title: t, index: i, gridProperties: { frozenRowCount: 1 } } })) } });
     buku.id = ss.spreadsheetId;
-    // Struktur rapi: 📁 <judul> / { 📊 spreadsheet, 📁 Bukti Transaksi }
-    const induk = await gfetch(DRV + '?fields=id', { body: { name: judul, mimeType: 'application/vnd.google-apps.folder' } });
-    buku.indukId = induk.id;
-    const f = await gfetch(DRV + '?fields=id', { body: { name: 'Bukti Transaksi', mimeType: 'application/vnd.google-apps.folder', parents: [buku.indukId] } });
+    // Struktur: 📁 <folder pilihan pengguna> / { 📊 spreadsheet, 📁 Bukti Transaksi }
+    // lokasi.id === 'root' hanya bila pengguna sengaja memilih "folder utama": dibuatkan folder baru di sana.
+    if (lokasi.id === 'root') {
+      const induk = await gfetch(DRV + '?fields=id&supportsAllDrives=true', { body: { name: judul, mimeType: 'application/vnd.google-apps.folder' } });
+      buku.indukId = induk.id;
+    } else buku.indukId = lokasi.id;
+    const f = await gfetch(DRV + '?fields=id&supportsAllDrives=true', { body: { name: 'Bukti Transaksi', mimeType: 'application/vnd.google-apps.folder', parents: [buku.indukId] } });
     buku.folderId = f.id;
-    const asal = await gfetch(`${DRV}/${buku.id}?fields=parents`);
-    await gfetch(`${DRV}/${buku.id}?fields=id&addParents=${buku.indukId}&removeParents=${(asal.parents || []).join(',')}`,
+    const asal = await gfetch(`${DRV}/${buku.id}?fields=parents&supportsAllDrives=true`);
+    await gfetch(`${DRV}/${buku.id}?fields=id&supportsAllDrives=true&addParents=${buku.indukId}&removeParents=${(asal.parents || []).join(',')}`,
       { method: 'PATCH', body: { appProperties: { kk: 'buku', folder: buku.folderId, induk: buku.indukId } } });
     const awal = dataAwal(me.email, me.nama);
     const data = Object.keys(SHEETS).map((n) => ({ range: `${n}!A1`, values: [SHEETS[n]].concat((awal[n] || []).map((o) => SHEETS[n].map((k) => sel(o[k])))) }));
@@ -724,6 +762,6 @@ const Store = (() => {
     return fn(payload || {});
   }
 
-  return { init, login, logout, call, buatBuku, cariBuku, bukaDariPicker, lupakanBuku,
+  return { init, login, logout, call, buatBuku, pilihFolder, idDariLink, cariBuku, bukaDariPicker, lupakanBuku,
     get me() { return me; }, get buku() { return buku; }, _db: db, _angka: angka };
 })();

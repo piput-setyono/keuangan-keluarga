@@ -39,9 +39,16 @@
           <p class="muted small">Masuk sebagai <b class="lgEmail"></b></p>
           <div class="pilih-box">
             <b>Saya kepala keluarga</b>
-            <p class="muted small">Buat buku keuangan baru. Spreadsheet & folder bukti dibuat di Drive Anda.</p>
-            <input id="lgKeluarga" placeholder="Nama keluarga, mis. Keluarga Setyono">
-            <button id="btnBuat" class="btn primary block">Buat buku keuangan</button>
+            <p class="muted small">Buat buku keuangan baru di Google Drive Anda. Belum ada yang dibuat sampai Anda memilih lokasinya.</p>
+            <label class="step">1. Nama keluarga<input id="lgKeluarga" placeholder="mis. Keluarga Setyono"></label>
+            <div class="step">2. Lokasi folder di Google Drive
+              <p class="muted small" style="margin:2px 0 6px">Buat dulu folder di Drive (mis. <i>Dokumen › Keuangan Keluarga</i>), lalu pilih atau tempel link-nya. Aplikasi hanya bisa mengakses folder yang Anda pilih.</p>
+              <div id="lgLokasi" class="lokasi-pilih kosong">📁 Belum dipilih</div>
+              <button id="btnPilihFolder" class="btn block">📁 Pilih folder di Google Drive</button>
+              <div class="row-copy" style="margin-top:6px"><input id="lgLinkFolder" placeholder="atau tempel link folder Drive" inputmode="url"><button id="btnPakaiLink" class="btn small">Pakai</button></div>
+              <a href="#" id="btnFolderUtama" class="small">Simpan saja di folder utama (My Drive)</a>
+            </div>
+            <button id="btnBuat" class="btn primary block" disabled>Buat buku keuangan</button>
           </div>
           <div class="pilih-box">
             <b>Saya anggota keluarga</b>
