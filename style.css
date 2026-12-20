@@ -227,3 +227,8 @@ input, select, textarea { font-size: 16px; } /* cegah zoom otomatis iOS saat fok
 .row-copy { display: flex; gap: 6px; align-items: center; } .row-copy input { flex: 1; margin-top: 4px; }
 .lg-links a { color: var(--brand); text-decoration: none; } .lg-links { margin-top: 14px; }
 .st-boros { color: var(--crit); font-weight: 600; } .st-hemat { color: var(--good); font-weight: 600; } .st-normal, .st-data { color: var(--text2); }
+
+.lokasi { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.lok { display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); min-height: 52px; }
+.lok:last-child { border-bottom: 0; }
+.lok .ic { font-size: 20px; } .lok .go { margin-left: auto; color: var(--brand); }

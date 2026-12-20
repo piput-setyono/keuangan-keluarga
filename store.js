@@ -35,7 +35,7 @@ const Store = (() => {
   };
 
   let tokenClient = null, token = '', tokenExp = 0, me = null;
-  let buku = { id: '', folderId: '', nama: '', url: '' };
+  let buku = { id: '', folderId: '', indukId: '', nama: '', url: '' };
   const db = {};             // db[sheet] = { headers:[], rows:[{...}] }
 
   // ------------------------------------------------------------ util
@@ -83,7 +83,7 @@ const Store = (() => {
   }
   function logout() {
     try { if (token) google.accounts.oauth2.revoke(token, () => { }); } catch (e) { }
-    token = ''; me = null; buku = { id: '', folderId: '', nama: '', url: '' };
+    token = ''; me = null; buku = { id: '', folderId: '', indukId: '', nama: '', url: '' };
     ['kk_tok', 'kk_me'].forEach((k) => localStorage.removeItem(k));
   }
 
@@ -209,7 +209,8 @@ const Store = (() => {
     return {
       Pengaturan: [{ Kunci: 'GEMINI_MODEL', Nilai: 'gemini-2.5-flash', Keterangan: 'Model Gemini' },
         { Kunci: 'GEMINI_API_KEY', Nilai: '', Keterangan: 'Kunci Gemini keluarga (terlihat oleh anggota)' },
-        { Kunci: 'FOLDER_BUKTI_ID', Nilai: buku.folderId, Keterangan: 'Folder Drive bukti transaksi' }],
+        { Kunci: 'FOLDER_BUKTI_ID', Nilai: buku.folderId, Keterangan: 'Folder Drive bukti transaksi' },
+        { Kunci: 'FOLDER_UTAMA_ID', Nilai: buku.indukId || '', Keterangan: 'Folder induk buku keuangan (berisi spreadsheet & folder bukti)' }],
       Pengguna: [{ ID: id_(), Email: emailAdmin, Nama: namaAdmin, Peran: 'admin', Aktif: true, Dibuat: sekarang() }],
       Akun: [{ ID: id_(), Nama: 'Dompet Tunai', Jenis: 'Tunai', Bank: '', NoRekening: '', AtasNama: '', SaldoAwal: 0, TglSaldoAwal: hariIni(),
         Pemilik: emailAdmin, Aktif: true, Urutan: 1, Pos: 'Harian' }],
@@ -241,9 +242,14 @@ const Store = (() => {
     const ss = await gfetch(SH, { body: { properties: { title: judul, locale: 'id_ID', timeZone: 'Asia/Jakarta' },
       sheets: Object.keys(SHEETS).map((t, i) => ({ properties: { title: t, index: i, gridProperties: { frozenRowCount: 1 } } })) } });
     buku.id = ss.spreadsheetId;
-    const f = await gfetch(DRV + '?fields=id', { body: { name: 'Bukti ' + judul, mimeType: 'application/vnd.google-apps.folder' } });
+    // Struktur rapi: 📁 <judul> / { 📊 spreadsheet, 📁 Bukti Transaksi }
+    const induk = await gfetch(DRV + '?fields=id', { body: { name: judul, mimeType: 'application/vnd.google-apps.folder' } });
+    buku.indukId = induk.id;
+    const f = await gfetch(DRV + '?fields=id', { body: { name: 'Bukti Transaksi', mimeType: 'application/vnd.google-apps.folder', parents: [buku.indukId] } });
     buku.folderId = f.id;
-    await gfetch(`${DRV}/${buku.id}?fields=id`, { method: 'PATCH', body: { appProperties: { kk: 'buku', folder: buku.folderId } } });
+    const asal = await gfetch(`${DRV}/${buku.id}?fields=parents`);
+    await gfetch(`${DRV}/${buku.id}?fields=id&addParents=${buku.indukId}&removeParents=${(asal.parents || []).join(',')}`,
+      { method: 'PATCH', body: { appProperties: { kk: 'buku', folder: buku.folderId, induk: buku.indukId } } });
     const awal = dataAwal(me.email, me.nama);
     const data = Object.keys(SHEETS).map((n) => ({ range: `${n}!A1`, values: [SHEETS[n]].concat((awal[n] || []).map((o) => SHEETS[n].map((k) => sel(o[k])))) }));
     await gfetch(`${SH}/${buku.id}/values:batchUpdate`, { body: { valueInputOption: 'RAW', data } });
@@ -266,7 +272,7 @@ const Store = (() => {
     const r = await gfetch(`${DRV}?q=${q}&fields=files(id,name,appProperties,ownedByMe)&pageSize=10`);
     const f = (r.files || []).sort((a, b) => (b.ownedByMe ? 1 : 0) - (a.ownedByMe ? 1 : 0))[0];
     if (!f) return false;
-    buku.id = f.id; buku.folderId = (f.appProperties && f.appProperties.folder) || '';
+    buku.id = f.id; buku.folderId = (f.appProperties && f.appProperties.folder) || ''; buku.indukId = (f.appProperties && f.appProperties.induk) || '';
     simpanPilihan(); return true;
   }
   /** Buka lewat Picker (undangan anggota / spreadsheet versi lama). */
@@ -280,7 +286,7 @@ const Store = (() => {
     simpanPilihan();
     return buku.id;
   }
-  function lupakanBuku() { localStorage.removeItem('kk_buku_' + me.email); buku = { id: '', folderId: '', nama: '', url: '' }; }
+  function lupakanBuku() { localStorage.removeItem('kk_buku_' + me.email); buku = { id: '', folderId: '', indukId: '', nama: '', url: '' }; }
 
   // ------------------------------------------------------------ hak akses (dijaga di aplikasi; anggota punya hak edit file)
   const sayaRow = () => (db.Pengguna ? db.Pengguna.rows.find((r) => String(r.Email).toLowerCase() === me.email) : null);
@@ -308,6 +314,7 @@ const Store = (() => {
     if (!bool_(u.Aktif)) err('Akun Anda dinonaktifkan oleh kepala keluarga.');
     const c = conf();
     if (!buku.folderId && c.FOLDER_BUKTI_ID) buku.folderId = c.FOLDER_BUKTI_ID;
+    if (!buku.indukId && c.FOLDER_UTAMA_ID) buku.indukId = c.FOLDER_UTAMA_ID;
     buku.url = `https://docs.google.com/spreadsheets/d/${buku.id}/edit`;
     return {
       user: { nama: u.Nama || me.nama, email: me.email, peran: u.Peran },
@@ -317,7 +324,10 @@ const Store = (() => {
       pengaturan: {
         namaAplikasi: buku.nama || 'Keuangan Keluarga', model: c.GEMINI_MODEL || 'gemini-2.5-flash', aiAktif: !!c.GEMINI_API_KEY,
         urlSheet: buku.url, katBiayaBank: KAT_BIAYA_BANK, katBunga: KAT_BUNGA, katPenyesuaian: KAT_PENYESUAIAN, pos: POS,
-        buku: { id: buku.id, folderId: buku.folderId, nama: buku.nama, undangan: linkUndangan() }
+        buku: { id: buku.id, folderId: buku.folderId, indukId: buku.indukId, nama: buku.nama, undangan: linkUndangan(),
+          urlSheet: buku.url,
+          urlBukti: buku.folderId ? 'https://drive.google.com/drive/folders/' + buku.folderId : '',
+          urlInduk: buku.indukId ? 'https://drive.google.com/drive/folders/' + buku.indukId : '' }
       },
       metode: METODE
     };
@@ -462,7 +472,7 @@ const Store = (() => {
   // ---- anggota: daftar email + bagikan file (hak edit, karena anggota menulis langsung ke spreadsheet)
   async function bagikan(email, beri) {
     const pesan = [];
-    for (const fid of [buku.id, buku.folderId].filter(Boolean)) {
+    for (const fid of [buku.indukId, buku.id, buku.folderId].filter(Boolean)) {
       try {
         if (beri) {
           const msg = `Anda diundang ke buku keuangan keluarga. Buka: ${linkUndangan()}`;

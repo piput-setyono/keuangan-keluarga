@@ -847,8 +847,13 @@ function unduhCSV() {
 const isAdmin = () => S.user && S.user.peran === 'admin';
 function renderBuku() {
   const b = S.conf.buku || {};
-  $('#aBuku').innerHTML = `<div class="between"><div><b>${esc(b.nama || '')}</b><div class="muted small">Tersimpan di Google Drive kepala keluarga</div></div>
-    <a class="btn small" href="${esc(S.conf.urlSheet)}" target="_blank" rel="noopener">Buka sheet</a></div>
+  const lokasi = [
+    [b.urlInduk, '📁', 'Folder buku keuangan', 'berisi spreadsheet & folder bukti'],
+    [b.urlSheet || S.conf.urlSheet, '📊', 'Spreadsheet data', 'semua catatan; bisa dibuka & disalin sebagai cadangan'],
+    [b.urlBukti, '🧾', 'Folder bukti transaksi', 'foto struk, slip, dan PDF mutasi']
+  ].filter((x) => x[0]);
+  $('#aBuku').innerHTML = `<div><b>${esc(b.nama || '')}</b><div class="muted small">Tersimpan di Google Drive kepala keluarga</div></div>
+    <div class="lokasi">${lokasi.map(([u, ic, t, d]) => `<a class="lok" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic">${ic}</span><span><b>${t}</b><br><span class="muted small">${d}</span></span><span class="go">↗</span></a>`).join('')}</div>
     ${isAdmin() ? `<label style="margin-top:10px">Link undangan anggota<div class="row-copy"><input readonly value="${esc(b.undangan)}" id="aLink"><button class="btn small" id="aSalin">Salin</button></div></label>
     <label>Kunci Gemini keluarga (untuk suara/foto/mutasi)<div class="row-copy"><input id="aKey" type="password" placeholder="${S.conf.aiAktif ? '•••••• (sudah diisi, isi untuk mengganti)' : 'tempel kunci dari aistudio.google.com'}"><button class="btn small" id="aKeySimpan">Simpan</button></div></label>
     <p class="muted small">Kunci tersimpan di spreadsheet keluarga sehingga anggota juga bisa memakai AI (dan bisa melihat kuncinya). <a href="bantuan.html#gemini" target="_blank">Cara membuat kunci gratis</a></p>` : ''}
