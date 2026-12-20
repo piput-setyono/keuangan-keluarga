@@ -6,6 +6,8 @@ Aplikasi web **gratis** untuk mencatat keuangan keluarga. Data setiap keluarga t
 - 📖 Panduan pengguna: [`bantuan.html`](bantuan.html)
 - 🛠️ Panduan pemasangan lengkap (Google Cloud, config, registry, uji coba, pemecahan masalah): [`PANDUAN-LENGKAP.md`](PANDUAN-LENGKAP.md)
 
+Dikelola oleh **PT Naredu Futura Prima Solusi** · kontak: naredu.solusi@gmail.com
+
 ## Fitur
 Banyak rekening, e-wallet & uang tunai · transfer dengan biaya admin otomatis · input suara, foto struk & impor mutasi (Gemini, kunci milik keluarga) · Pos (harian, tabungan, dana darurat, dana kegiatan) & celengan bertarget · cocokkan saldo (hitung per pecahan) · laporan boros/hemat, tak terduga, siapa paling boros · multi-anggota keluarga · PWA.
 
