@@ -1,5 +1,5 @@
 // ======================================================================
-// KONFIGURASI — isi sebelum dipublikasikan (lihat PANDUAN-PUBLIKASI.md).
+// KONFIGURASI — isi sebelum dipublikasikan (lihat PANDUAN-LENGKAP.md).
 // Semua nilai di sini memang publik dan aman ditaruh di GitHub.
 // ======================================================================
 const GOOGLE_CLIENT_ID = '192411921786-leqbi3hl57b5ss5pov3dvoahuviq96b3.apps.googleusercontent.com'; // OAuth client (Web application)
