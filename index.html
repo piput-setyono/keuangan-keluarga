@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d5fb8">
+  <title>Keuangan Keluarga — catatan keuangan keluarga di Google Drive Anda sendiri</title>
+  <meta name="description" content="Aplikasi gratis untuk mencatat keuangan keluarga: banyak rekening, uang tunai, celengan, biaya transfer, input suara dan foto. Data tersimpan di Google Drive Anda sendiri.">
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="top">
+    <a href="index.html" data-info="nama">Keuangan Keluarga</a>
+    <nav><a href="bantuan.html">Bantuan</a><a href="privasi.html">Privasi</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="logo">Rp</div>
+      <h1>Catatan keuangan keluarga,<br>tersimpan di Google Drive Anda sendiri</h1>
+      <p>Gratis. Catat pemasukan, pengeluaran, dan transfer dari banyak rekening, e-wallet, dan uang tunai. Bisa dipakai bersama anggota keluarga dari HP masing-masing.</p>
+      <a class="cta" href="app.html">Mulai gratis</a>
+      <a class="cta alt" href="bantuan.html">Cara pakai</a>
+    </section>
+
+    <div class="note"><b>Data Anda tetap milik Anda.</b> Buku keuangan dibuat sebagai Google Spreadsheet di Drive kepala keluarga. Aplikasi ini tidak memiliki server penyimpan data keuangan dan hanya meminta akses ke file yang dibuat atau dipilih lewat aplikasi, tidak ke seluruh Drive Anda.</div>
+
+    <h2>Fitur</h2>
+    <div class="grid">
+      <div class="card"><h3>🏦 Banyak rekening</h3><p>Bank, e-wallet, dompet tunai. Transfer antar rekening dengan biaya admin (BI-FAST, antar bank, top up) terisi otomatis.</p></div>
+      <div class="card"><h3>🎤 Suara & 📷 foto</h3><p>Ucapkan "beli bensin 50 ribu" atau foto struk/slip QRIS. AI mengisi formulir, Anda cek lalu simpan.</p></div>
+      <div class="card"><h3>📄 Impor mutasi</h3><p>Foto atau PDF mutasi rekening: bunga, biaya admin, dan pajak terbaca otomatis, transaksi ganda ditandai.</p></div>
+      <div class="card"><h3>💰 Pos & celengan</h3><p>Pisahkan uang harian, tabungan, dana darurat, dan celengan lebaran. Pasang target dan sisihkan uang receh sekali ketuk.</p></div>
+      <div class="card"><h3>✅ Cocokkan saldo</h3><p>Bandingkan saldo aplikasi dengan saldo bank atau uang fisik (hitung per pecahan). Selisih langsung terlihat.</p></div>
+      <div class="card"><h3>📊 Boros atau hemat?</h3><p>Belanja rutin dibandingkan dengan bulan-bulan sebelumnya pada tanggal yang sama. Pengeluaran tak terduga dipisahkan.</p></div>
+      <div class="card"><h3>👨‍👩‍👧 Untuk keluarga</h3><p>Kepala keluarga mengundang anggota lewat email Gmail. Setiap catatan menyimpan siapa pencatatnya.</p></div>
+      <div class="card"><h3>📱 Seperti aplikasi HP</h3><p>Pasang ke layar utama HP Android atau iPhone tanpa Play Store.</p></div>
+    </div>
+
+    <h2>Cara kerja</h2>
+    <ol>
+      <li><b>Kepala keluarga</b> masuk dengan akun Google dan membuat buku keuangan. Spreadsheet dan folder bukti dibuat di Drive-nya.</li>
+      <li>Kepala keluarga mendaftarkan email <b>anggota keluarga</b>. Mereka menerima undangan lewat email.</li>
+      <li>Semua anggota mencatat dari HP masing-masing. Datanya masuk ke spreadsheet yang sama.</li>
+      <li>Fitur AI (suara, foto, mutasi) memakai <b>kunci Gemini gratis milik keluarga</b> sendiri. <a href="bantuan.html#gemini">Cara membuatnya</a>.</li>
+    </ol>
+
+    <h2>Yang perlu diketahui</h2>
+    <ul>
+      <li>Aplikasi ini gratis dan disediakan apa adanya. Hasil bacaan AI bisa keliru, jadi selalu periksa sebelum menyimpan.</li>
+      <li>Saat fitur AI dipakai, teks, foto, atau dokumen dikirim ke layanan Google Gemini memakai kunci keluarga Anda. Detailnya ada di <a href="privasi.html">Kebijakan Privasi</a>.</li>
+      <li>Aplikasi ini bukan nasihat keuangan.</li>
+    </ul>
+    <p style="text-align:center;margin-top:28px"><a class="cta" href="app.html">Mulai gratis</a></p>
+  </main>
+  <footer>
+    © <span data-tahun></span> <span data-info="pengembang"></span> ·
+    <a href="privasi.html">Kebijakan Privasi</a> · <a href="ketentuan.html">Ketentuan Layanan</a> · <a href="bantuan.html">Bantuan</a><br>
+    Kontak: <a data-info="email"></a>
+  </footer>
+  <script src="config.js"></script>
+  <script src="isi.js"></script>
+</body>
+</html>

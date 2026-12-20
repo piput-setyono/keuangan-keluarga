@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d5fb8">
+  <title>Keuangan Keluarga</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="judul">Keuangan Keluarga</h1>
+    <button id="btnSync" class="icon-btn" title="Muat ulang data" aria-label="Muat ulang data" hidden>⟳</button>
+  </header>
+
+  <main id="app">
+    <!-- LOGIN -->
+    <section id="v-login" class="view">
+      <div class="card login-card">
+        <div class="logo">Rp</div>
+        <div id="lg-masuk">
+          <h2>Keuangan Keluarga</h2>
+          <p class="muted small">Catatan keuangan keluarga Anda tersimpan di <b>Google Drive Anda sendiri</b>, bukan di server aplikasi.</p>
+          <button id="btnMasuk" class="btn primary block gbtn2"><span class="g">G</span> Masuk dengan Google</button>
+          <p class="muted small">Aplikasi hanya meminta akses ke file yang dibuatnya sendiri, tidak ke seluruh Drive Anda.</p>
+        </div>
+        <div id="lg-reauth" hidden>
+          <h2>Sesi berakhir</h2>
+          <p class="muted small">Login Google berlaku ±1 jam. Ketuk untuk melanjutkan sebagai <b class="lgEmail"></b>.</p>
+          <button id="btnLanjut" class="btn primary block">Lanjutkan</button>
+          <button class="btn block btnGanti" style="margin-top:8px">Ganti akun</button>
+        </div>
+        <div id="lg-mulai" hidden>
+          <h2>Selamat datang</h2>
+          <p class="muted small">Masuk sebagai <b class="lgEmail"></b></p>
+          <div class="pilih-box">
+            <b>Saya kepala keluarga</b>
+            <p class="muted small">Buat buku keuangan baru. Spreadsheet & folder bukti dibuat di Drive Anda.</p>
+            <input id="lgKeluarga" placeholder="Nama keluarga, mis. Keluarga Setyono">
+            <button id="btnBuat" class="btn primary block">Buat buku keuangan</button>
+          </div>
+          <div class="pilih-box">
+            <b>Saya anggota keluarga</b>
+            <p class="muted small">Buka link undangan dari kepala keluarga (dikirim lewat email), atau pilih spreadsheet yang sudah dibagikan ke Anda.</p>
+            <button id="btnPilihLama" class="btn block">Pilih buku yang dibagikan</button>
+          </div>
+          <p class="muted small">Sudah punya spreadsheet dari versi sebelumnya? Pilih lewat tombol di atas, data lama langsung terpakai.</p>
+          <button class="btn block btnGanti">Ganti akun Google</button>
+        </div>
+        <div id="lg-undangan" hidden>
+          <h2>Undangan buku keluarga</h2>
+          <p class="muted small">Anda masuk sebagai <b class="lgEmail"></b>. Pada jendela berikut, <b>centang spreadsheet dan folder bukti</b>, lalu tekan Pilih. Ini hanya dilakukan sekali.</p>
+          <button id="btnUndangan" class="btn primary block">Buka buku keluarga</button>
+          <button class="btn block btnGanti" style="margin-top:8px">Ganti akun Google</button>
+        </div>
+        <div id="lg-bukan" hidden>
+          <h2>Belum terdaftar</h2>
+          <p class="muted small">Email <b class="lgEmail"></b> belum didaftarkan di buku ini. Minta kepala keluarga menambahkan email Anda di menu Atur › Anggota.</p>
+          <button id="btnPilihLama2" class="btn block">Pilih buku lain</button>
+          <button class="btn block btnGanti" style="margin-top:8px">Ganti akun Google</button>
+        </div>
+        <p id="lgPesan" class="small err-text"></p>
+        <p class="small muted lg-links"><a href="index.html">Tentang</a> · <a href="bantuan.html">Bantuan</a> · <a href="privasi.html">Privasi</a> · <a href="ketentuan.html">Ketentuan</a></p>
+      </div>
+    </section>
+
+    <!-- BERANDA -->
+    <section id="v-beranda" class="view" hidden>
+      <div class="card hero">
+        <div class="muted small">Total saldo semua akun</div>
+        <div id="totalSaldo" class="hero-num">Rp0</div>
+        <div id="ringkasBulan" class="hero-sub"></div>
+      </div>
+      <div id="posSaldo" class="pos-grid"></div>
+      <h3 class="sec">Kondisi bulan ini <a href="#" data-go="laporan" class="link small">laporan</a></h3>
+      <div id="berandaNilai" class="card"></div>
+      <h3 class="sec">Saldo per akun <span class="muted small">cocokkan &amp; sisihkan</span></h3>
+      <div id="listSaldo"></div>
+      <h3 class="sec">Anggaran bulan ini</h3>
+      <div id="berandaAnggaran" class="card"></div>
+      <h3 class="sec">Transaksi terakhir <a href="#" data-go="riwayat" class="link small">lihat semua</a></h3>
+      <div id="berandaTx" class="card list"></div>
+    </section>
+
+    <!-- CATAT -->
+    <section id="v-catat" class="view" hidden>
+      <div class="card ai-box">
+        <div class="ai-row">
+          <button id="btnMic" class="btn ai"><span class="ico">🎤</span> Suara</button>
+          <button id="btnFoto" class="btn ai"><span class="ico">📷</span> Foto slip</button>
+          <button id="btnMutasi" class="btn ai"><span class="ico">📄</span> Mutasi</button>
+          <input id="inFoto" type="file" accept="image/*" hidden>
+          <input id="inMutasi" type="file" accept="image/*,application/pdf" hidden>
+        </div>
+        <textarea id="aiTeks" rows="2" placeholder="Ucapkan atau ketik, mis: &quot;transfer 500 ribu dari BRI ke BSI biaya 2500&quot;"></textarea>
+        <div class="ai-row">
+          <button id="btnProsesAI" class="btn">✨ Isi formulir dengan AI</button>
+          <span id="aiStatus" class="muted small"></span>
+        </div>
+        <div id="aiAntrian" class="small" hidden></div>
+      </div>
+
+      <form id="fTx" class="card form" autocomplete="off">
+        <div id="editInfo" class="edit-info" hidden></div>
+        <div class="seg" id="segJenis">
+          <button type="button" data-j="Pengeluaran" class="on">Pengeluaran</button>
+          <button type="button" data-j="Pemasukan">Pemasukan</button>
+          <button type="button" data-j="Transfer">Transfer</button>
+        </div>
+        <div id="aiCatatan" class="note" hidden></div>
+        <label>Nominal (Rp)<input id="fNominal" inputmode="numeric" placeholder="0" class="big"></label>
+        <div class="row2">
+          <label>Tanggal<input id="fTanggal" type="date"></label>
+          <label>Metode<select id="fMetode"></select></label>
+        </div>
+        <label><span id="lblAkun">Dari akun</span><select id="fAkun"></select></label>
+        <label id="wrapTujuan" hidden>Ke akun<select id="fTujuan"></select></label>
+        <label id="wrapKategori">Kategori<select id="fKategori"></select></label>
+        <div class="row2">
+          <label>Layanan biaya<select id="fLayanan"></select></label>
+          <label>Biaya admin (Rp)<input id="fBiaya" inputmode="numeric" placeholder="0"></label>
+        </div>
+        <div id="infoTabung" class="info-tabung" hidden></div>
+        <label id="wrapTT" class="chk tt-chk"><input type="checkbox" id="fTT"> ⚡ Tak terduga <span class="muted small">(di luar belanja rutin: sakit, servis mendadak, musibah…)</span></label>
+        <label>Keterangan<input id="fKet" maxlength="300" placeholder="mis. Indomaret, SPP Februari"></label>
+        <div id="buktiWrap" class="bukti" hidden>
+          <img id="buktiImg" alt="Bukti transaksi">
+          <button type="button" id="btnHapusBukti" class="btn small">Hapus foto</button>
+        </div>
+        <div class="row2 small-gap">
+          <button type="button" id="btnTambahFoto" class="btn small">📎 Lampirkan bukti</button>
+          <input id="inBukti" type="file" accept="image/*" hidden>
+        </div>
+        <div id="dampak" class="dampak"></div>
+        <div class="row2">
+          <button type="button" id="btnBatal" class="btn">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn primary">Simpan</button>
+        </div>
+        <button type="button" id="btnHapusTx" class="btn danger block" hidden>Hapus transaksi</button>
+      </form>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section id="v-riwayat" class="view" hidden>
+      <div class="card filters">
+        <input id="rCari" placeholder="Cari keterangan / kategori…">
+        <div class="row3">
+          <input id="rBulan" type="month">
+          <select id="rAkun"></select>
+          <select id="rJenis">
+            <option value="">Semua jenis</option>
+            <option>Pengeluaran</option><option>Pemasukan</option><option>Transfer</option><option value="TT">⚡ Tak terduga</option><option value="PS">Penyesuaian saldo</option>
+          </select>
+        </div>
+      </div>
+      <div id="rRingkas" class="muted small pad"></div>
+      <div id="rList" class="card list"></div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="v-laporan" class="view" hidden>
+      <div class="card filters row2">
+        <input id="lBulan" type="month">
+        <button id="btnCSV" class="btn">⬇ Unduh CSV</button>
+      </div>
+      <div id="lapIsi"></div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="v-atur" class="view" hidden>
+      <h3 class="sec">Buku keluarga</h3>
+      <div id="aBuku" class="card"></div>
+      <div class="card">
+        <div class="between"><div><b id="aUser"></b> <span id="aPeran" class="pill"></span></div>
+          </div>
+        <div id="aEmail" class="muted small"></div>
+        <div id="aAIInfo" class="muted small"></div>
+      </div>
+      <h3 class="sec">Akun / Rekening <button class="btn small" data-tambah="Akun">+ Tambah</button></h3>
+      <div id="aAkun" class="card list"></div>
+      <h3 class="sec">Kategori & anggaran bulanan <button class="btn small" data-tambah="Kategori">+ Tambah</button></h3>
+      <div id="aKategori" class="card list"></div>
+      <h3 class="sec">Tarif biaya admin <button class="btn small" data-tambah="Biaya">+ Tambah</button></h3>
+      <div id="aBiaya" class="card list"></div>
+      <div id="secAnggota">
+        <h3 class="sec">Anggota keluarga <button class="btn small" id="btnTambahAnggota">+ Tambah</button></h3>
+        <div id="aAnggota" class="card list"></div>
+      </div>
+      <p class="small muted lg-links" style="text-align:center"><a href="bantuan.html">Bantuan</a> · <a href="privasi.html">Privasi</a> · <a href="ketentuan.html">Ketentuan</a></p>
+      <button id="btnLogout" class="btn danger block">Keluar</button>
+    </section>
+  </main>
+
+  <nav class="bottomnav" id="nav" hidden>
+    <button data-go="beranda" class="on"><span>🏠</span>Beranda</button>
+    <button data-go="riwayat"><span>📜</span>Riwayat</button>
+    <button data-go="catat" class="nav-add"><span>＋</span>Catat</button>
+    <button data-go="laporan"><span>📊</span>Laporan</button>
+    <button data-go="atur"><span>⚙️</span>Atur</button>
+  </nav>
+
+  <div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="loading" class="loading" hidden><div class="spin"></div></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

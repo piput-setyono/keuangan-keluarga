@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan Pengguna — Keuangan Keluarga</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="top"><a href="index.html" data-info="nama">Keuangan Keluarga</a><nav><a href="app.html">Buka aplikasi</a></nav></header>
+  <main>
+    <h1>Panduan Pengguna</h1>
+    <div class="toc">
+      <a href="#mulai">1. Memulai (kepala keluarga)</a><br>
+      <a href="#anggota">2. Mengundang & bergabung sebagai anggota</a><br>
+      <a href="#gemini">3. Membuat kunci Gemini (untuk suara/foto/mutasi)</a><br>
+      <a href="#akun">4. Menyiapkan rekening, dompet & celengan</a><br>
+      <a href="#catat">5. Cara mencatat</a><br>
+      <a href="#kasus">6. Transaksi apa untuk kejadian apa?</a><br>
+      <a href="#cocok">7. Mencocokkan saldo</a><br>
+      <a href="#laporan">8. Membaca laporan</a><br>
+      <a href="#pasang">9. Memasang di HP</a><br>
+      <a href="#data">10. Data, cadangan & berhenti memakai</a><br>
+      <a href="#faq">11. Pertanyaan umum</a>
+    </div>
+
+    <h2 id="mulai">1. Memulai (kepala keluarga)</h2>
+    <ol>
+      <li>Buka <a href="app.html">aplikasi</a>, lalu tekan <b>Masuk dengan Google</b>.</li>
+      <li>Di layar izin Google, <b>centang izin akses file</b> ("lihat, edit, buat, dan hapus hanya file Google Drive tertentu yang Anda gunakan dengan aplikasi ini"). Tanpa izin ini buku keuangan tidak bisa dibuat.</li>
+      <li>Isi nama keluarga, lalu tekan <b>Buat buku keuangan</b>. Spreadsheet <i>Keuangan Keluarga …</i> dan folder <i>Bukti …</i> dibuat di Google Drive Anda.</li>
+      <li>Buka menu <b>Atur</b>, lalu tambahkan rekening dan dompet (lihat <a href="#akun">bagian 4</a>) dan isi kunci Gemini bila ingin memakai AI (<a href="#gemini">bagian 3</a>).</li>
+    </ol>
+
+    <h2 id="anggota">2. Mengundang & bergabung sebagai anggota</h2>
+    <h3>Kepala keluarga</h3>
+    <ol>
+      <li>Buka <b>Atur › Anggota keluarga › + Tambah</b>, isi <b>email Gmail</b> dan nama panggilan, lalu pilih peran:
+        <ul><li><b>anggota</b>: mencatat transaksi, menambah rekening, mengubah catatan sendiri.</li>
+        <li><b>admin</b>: juga mengatur kategori, tarif biaya, anggota, dan kunci Gemini.</li></ul></li>
+      <li>Google otomatis mengirim email undangan berisi link. Link yang sama juga bisa dibagikan lewat WhatsApp (Atur › Link undangan › Salin).</li>
+    </ol>
+    <h3>Anggota</h3>
+    <ol>
+      <li>Buka link undangan di HP, lalu tekan <b>Masuk dengan Google</b> dengan email yang didaftarkan.</li>
+      <li>Tekan <b>Buka buku keluarga</b>. Di jendela Google, <b>centang spreadsheet dan folder bukti</b>, lalu tekan <b>Pilih</b>. Ini cukup sekali.</li>
+    </ol>
+    <p class="muted">Muncul tulisan "Belum terdaftar"? Pastikan Anda masuk dengan email yang sama dengan yang didaftarkan kepala keluarga.</p>
+
+    <h2 id="gemini">3. Membuat kunci Gemini (gratis)</h2>
+    <p>Kunci ini dipakai fitur <b>suara, foto struk/slip, dan impor mutasi</b>. Cukup kepala keluarga yang membuatnya, dan seluruh anggota ikut memakainya.</p>
+    <ol>
+      <li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, lalu masuk dengan akun Google.</li>
+      <li>Tekan <b>Create API key</b> (Buat kunci API), lalu salin kunci yang muncul (diawali <code>AIza…</code>).</li>
+      <li>Di aplikasi, buka <b>Atur › Buku keluarga › Kunci Gemini keluarga</b>, tempel kuncinya, lalu tekan <b>Simpan</b>.</li>
+    </ol>
+    <div class="note">Tingkat gratis Gemini punya batas pemakaian per menit dan per hari. Jika muncul pesan kuota habis, tunggu sebentar atau isi manual. Pada tingkat gratis, Google dapat memakai konten yang dikirim untuk pengembangan produknya. Baca <a href="privasi.html#3">Kebijakan Privasi</a>. Kunci tersimpan di spreadsheet keluarga sehingga anggota juga dapat melihatnya.</div>
+
+    <h2 id="akun">4. Menyiapkan rekening, dompet & celengan</h2>
+    <p>Di <b>Atur › Akun/Rekening › + Tambah</b>, buat satu akun untuk setiap tempat uang berada:</p>
+    <table>
+      <tr><th>Contoh akun</th><th>Jenis</th><th>Pos</th></tr>
+      <tr><td>BRI Ayah, DANA Ibu</td><td>Bank / E-Wallet</td><td>Harian</td></tr>
+      <tr><td>Dompet Ayah, Dompet Ibu</td><td>Tunai</td><td>Harian</td></tr>
+      <tr><td>BSI Tabungan, Celengan Cash</td><td>Bank / Tunai</td><td>Tabungan</td></tr>
+      <tr><td>Celengan Lebaran</td><td>Tunai</td><td>Dana Kegiatan (beri target & tanggal)</td></tr>
+      <tr><td>Rekening darurat</td><td>Bank</td><td>Dana Darurat</td></tr>
+    </table>
+    <ul>
+      <li><b>Saldo awal</b> = saldo pada tanggal yang diisi. Transaksi sebelum tanggal itu tidak dihitung untuk akun tersebut.</li>
+      <li><b>Pos</b> menentukan pengelompokan di Beranda dan cara menghitung "ditabung". Pengeluaran dari akun yang Posnya bukan Harian dianggap <i>dibiayai dari simpanan</i> dan tidak dihitung boros.</li>
+      <li>Atur juga <b>tarif biaya admin</b> sesuai bank Anda (nilai awal hanya perkiraan).</li>
+    </ul>
+
+    <h2 id="catat">5. Cara mencatat</h2>
+    <table>
+      <tr><th>Cara</th><th>Langkah</th></tr>
+      <tr><td>Manual</td><td>Tombol <b>＋ Catat</b>, pilih Pengeluaran/Pemasukan/Transfer, isi, lalu Simpan.</td></tr>
+      <tr><td>🎤 Suara</td><td>Tekan <b>Suara</b> lalu ucapkan, mis. <i>"transfer 500 ribu dari BRI ke BSI"</i> atau <i>"bensin 50 ribu, makan siang 30 ribu"</i>. Formulir terisi, periksa, lalu Simpan. Bila tombol suara tidak jalan, gunakan ikon mikrofon di keyboard HP pada kotak teks, lalu tekan <b>Isi formulir dengan AI</b>.</td></tr>
+      <tr><td>📷 Foto</td><td>Tekan <b>Foto slip</b>, lalu foto struk, slip QRIS, atau bukti transfer. Foto ikut tersimpan sebagai bukti.</td></tr>
+      <tr><td>📄 Mutasi</td><td>Tekan <b>Mutasi</b>, pilih rekening, lalu pilih foto/screenshot mutasi atau PDF rekening koran. Bunga, biaya admin, dan pajak sudah dicentang. Baris berlabel "sudah tercatat?" sebaiknya tidak dicentang. Tekan Impor.</td></tr>
+      <tr><td>+ Sisihkan</td><td>Di Beranda, pada kartu celengan/tabungan: pilih nominal (2rb, 5rb, … bisa ditekan berkali-kali), lalu Simpan.</td></tr>
+    </table>
+    <p>Centang <b>⚡ Tak terduga</b> untuk pengeluaran mendadak (sakit, servis, musibah) agar tidak mengacaukan penilaian boros/hemat.</p>
+
+    <h2 id="kasus">6. Transaksi apa untuk kejadian apa?</h2>
+    <table>
+      <tr><th>Kejadian</th><th>Catat sebagai</th></tr>
+      <tr><td>Gaji/honor masuk</td><td>Pemasukan ke rekening Harian</td></tr>
+      <tr><td>Belanja (tunai, QRIS, debit)</td><td>Pengeluaran dari akun yang dipakai</td></tr>
+      <tr><td>Kirim uang ke orang lain</td><td>Pengeluaran, metode Transfer (biaya terisi otomatis)</td></tr>
+      <tr><td>Tarik tunai ATM</td><td><b>Transfer</b> Bank → Dompet</td></tr>
+      <tr><td>Top up e-wallet sendiri</td><td><b>Transfer</b> Bank → E-wallet</td></tr>
+      <tr><td>Memberi uang belanja ke anggota</td><td><b>Transfer</b> Rekening → Dompet anggota</td></tr>
+      <tr><td>Menabung / mengisi celengan</td><td><b>Transfer</b> Harian → Tabungan/Celengan (atau tombol <b>+ Sisihkan</b>)</td></tr>
+      <tr><td>Memakai uang celengan untuk lebaran</td><td>Pengeluaran <b>dari akun celengan</b>, kategori "Hari Raya & Acara Keluarga"</td></tr>
+      <tr><td>Kejadian mendadak</td><td>Pengeluaran + centang <b>⚡ Tak terduga</b></td></tr>
+      <tr><td>Bunga, biaya admin, pajak bank</td><td>Impor dari <b>Mutasi</b></td></tr>
+      <tr><td>Saldo tidak cocok dan tidak ketemu sebabnya</td><td><b>Cocokkan saldo</b> › Buat penyesuaian</td></tr>
+    </table>
+
+    <h2 id="cocok">7. Mencocokkan saldo</h2>
+    <ol>
+      <li>Di Beranda, tekan <b>Cocokkan</b> pada kartu akun.</li>
+      <li>Isi saldo yang terlihat di m-banking/e-wallet. Untuk uang tunai, hitung uang fisiknya, atau buka <b>🧮 Hitung per pecahan</b> dan isi jumlah lembar/keping.</li>
+      <li>Jika <b>cocok</b>, tekan Tandai cocok. Jika <b>selisih</b>, cari dulu transaksi yang terlewat (atau impor mutasi). Bila tetap tidak ketemu, buat <b>penyesuaian</b>.</li>
+    </ol>
+    <p class="muted">Tips: cocokkan dompet tunai seminggu sekali. Kartu akun yang lebih dari 30 hari belum dicocokkan diberi tanda ⚠.</p>
+
+    <h2 id="laporan">8. Membaca laporan</h2>
+    <ul>
+      <li><b>Boros atau hemat?</b> Belanja rutin dari tanggal 1 sampai hari ini dibandingkan dengan rata-rata periode yang sama pada 3 bulan sebelumnya. Lebih dari 10% di atas = <i>lebih boros</i>, lebih dari 10% di bawah = <i>lebih hemat</i>. Pengeluaran tak terduga, dari simpanan, dan penyesuaian tidak dihitung.</li>
+      <li><b>Tak terduga</b>: daftar dan tren 6 bulan, serta berapa bulan belanja rutin yang bisa ditutup dana darurat.</li>
+      <li><b>Siapa paling boros? 😅</b> Belanja rutin setiap anggota (berdasarkan siapa yang mencatat) dibandingkan dengan kebiasaannya sendiri. Yang naik paling tinggi mendapat 🏆, yang paling turun mendapat 🌟. Karena dihitung dari pencatat, lihat persentasenya, bukan nominalnya.</li>
+      <li><b>Simpanan & celengan</b>: setoran, pemakaian, saldo, dan persentase target.</li>
+      <li>Rincian per kategori, metode bayar, anggota, biaya bank, arus per akun, dan <b>Unduh CSV</b>.</li>
+    </ul>
+
+    <h2 id="pasang">9. Memasang di HP</h2>
+    <ul>
+      <li><b>Android (Chrome):</b> buka aplikasi, menu ⋮, lalu <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</li>
+      <li><b>iPhone (Safari):</b> tombol Bagikan, lalu <b>Tambahkan ke Layar Utama</b>.</li>
+    </ul>
+
+    <h2 id="data">10. Data, cadangan & berhenti memakai</h2>
+    <ul>
+      <li>Semua data ada di spreadsheet keluarga (Atur › <b>Buka sheet</b>). Untuk cadangan: di Google Sheets pilih <i>File › Buat salinan</i>, atau unduh CSV dari Laporan.</li>
+      <li>Jangan mengubah <b>nama sheet atau judul kolom</b> di spreadsheet secara manual. Isi baris boleh dikoreksi.</li>
+      <li>Transaksi yang dihapus di aplikasi hanya ditandai <code>Dihapus = TRUE</code>, sehingga bisa dipulihkan di spreadsheet.</li>
+      <li>Berhenti memakai: hapus spreadsheet dan folder bukti di Drive, lalu cabut izin di <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+    </ul>
+
+    <h2 id="faq">11. Pertanyaan umum</h2>
+    <h3>Kenapa sering diminta "Lanjutkan"?</h3>
+    <p>Login Google untuk aplikasi web berlaku sekitar 1 jam. Tekan <b>Lanjutkan</b> sekali. Tidak perlu mengetik password.</p>
+    <h3>Apakah pengembang bisa melihat keuangan saya?</h3>
+    <p>Tidak. Aplikasi tidak memiliki server penyimpan data keuangan. Pengembang hanya mencatat email kepala keluarga yang membuat buku (lihat <a href="privasi.html">Privasi</a>).</p>
+    <h3>Apakah benar gratis?</h3>
+    <p>Ya. Fitur AI memakai kunci Gemini milik keluarga sendiri. Tingkat gratisnya cukup untuk pemakaian keluarga sehari-hari.</p>
+    <h3>Dua orang mencatat bersamaan, apakah aman?</h3>
+    <p>Aman untuk transaksi baru. Hindari mengedit <i>transaksi yang sama</i> pada saat yang sama dari dua HP.</p>
+    <h3>Saya ganti HP / data di HP terhapus?</h3>
+    <p>Tidak masalah, karena data ada di Drive. Masuk lagi dengan akun Google yang sama. Anggota mungkin perlu memilih buku sekali lagi lewat link undangan.</p>
+    <h3>Butuh bantuan lain?</h3>
+    <p>Hubungi <a data-info="email"></a>.</p>
+  </main>
+  <footer><a href="index.html">Beranda</a> · <a href="privasi.html">Kebijakan Privasi</a> · <a href="ketentuan.html">Ketentuan Layanan</a></footer>
+  <script src="config.js"></script><script src="isi.js"></script>
+</body>
+</html>
