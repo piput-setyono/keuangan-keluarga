@@ -667,19 +667,26 @@ function formCocok(nama) {
     <p class="muted small">${a.Jenis === 'Tunai' ? 'Hitung uang fisiknya, lalu masukkan totalnya (atau isi per pecahan).' : 'Buka m-banking/e-wallet, lalu masukkan saldo yang tertera.'} ${a.TglCocok ? `Terakhir cocok ${esc(a.TglCocok)} (saldo ${rp(a.SaldoCocok)}).` : 'Belum pernah dicocokkan.'}</p>
     <div class="row2"><label>Per tanggal<input id="cTgl" type="date" value="${hariIni()}"></label>
     <label>${a.Jenis === 'Tunai' ? 'Uang fisik' : 'Saldo di bank'} (Rp)<input id="cSaldo" inputmode="numeric" class="big" placeholder="0"></label></div>
+    <button type="button" class="btn small" id="cNol" style="margin:-4px 0 10px">${a.Jenis === 'Tunai' ? 'Uangnya habis / kosong (Rp0)' : 'Saldo Rp0'}</button>
     ${a.Jenis === 'Tunai' ? `<details id="cPec" ${a.Pecahan ? 'open' : ''}><summary>🧮 Hitung per pecahan</summary><div class="pec">${PECAHAN.map((d) => `<label>${d >= 1000 ? rpPendek(d) : d}<input inputmode="numeric" data-d="${d}" value="${(lastPec(a)[d] || '')}" placeholder="0"></label>`).join('')}</div>
       <div class="small muted">Isi jumlah lembar/keping. Rincian ikut tersimpan saat saldo ditandai cocok.</div></details>` : ''}
     <div id="cHasil" class="rekon">Isi saldo untuk melihat selisih.</div>
     <div id="cAksi"></div>
     <button class="btn block" data-tutup style="margin-top:10px">Tutup</button>`);
   const minus = $('#cSaldo');
-  minus.addEventListener('input', () => { const neg = minus.value.trim().startsWith('-'); const n = angka(minus.value); minus.value = n ? (neg ? '-' : '') + n.toLocaleString('id-ID') : (neg ? '-' : ''); hitung(); });
+  minus.addEventListener('input', () => {
+    const neg = minus.value.trim().startsWith('-'), ada = /\d/.test(minus.value), n = angka(minus.value);
+    // angka 0 tetap ditampilkan (saldo/uang fisik boleh kosong = Rp0)
+    minus.value = ada ? (neg && n ? '-' : '') + n.toLocaleString('id-ID') : (neg ? '-' : '');
+    hitung();
+  });
+  $('#cNol').onclick = () => { minus.value = '0'; $$('#cPec input').forEach((i) => (i.value = '')); pec = {}; hitung(); };
   $('#cTgl').addEventListener('input', hitung);
   let pec = null;
   const dariPec = () => {
-    pec = {}; let tot = 0;
-    $$('#cPec input').forEach((i) => { const q = angka(i.value); if (q) { pec[i.dataset.d] = q; tot += q * +i.dataset.d; } });
-    minus.value = tot ? tot.toLocaleString('id-ID') : ''; hitung();
+    pec = {}; let tot = 0, diisi = false;
+    $$('#cPec input').forEach((i) => { if (/\d/.test(i.value)) diisi = true; const q = angka(i.value); if (q) { pec[i.dataset.d] = q; tot += q * +i.dataset.d; } });
+    minus.value = diisi ? tot.toLocaleString('id-ID') : ''; hitung();
   };
   $$('#cPec input').forEach((i) => i.addEventListener('input', dariPec));
   if (a.Jenis === 'Tunai' && a.Pecahan) dariPec();
@@ -688,7 +695,7 @@ function formCocok(nama) {
     const bank = (raw.startsWith('-') ? -1 : 1) * angka(raw), tgl = $('#cTgl').value || hariIni();
     const app = hitungSaldo(S.akun, S.tx, tgl)[a.Nama] || 0, d = bank - app;
     $('#cHasil').className = 'rekon ' + (d === 0 ? 'ok' : 'beda');
-    $('#cHasil').innerHTML = `Saldo aplikasi per ${esc(tgl)}: <b>${rp(app)}</b><br>Saldo bank: <b>${rp(bank)}</b><br>` +
+    $('#cHasil').innerHTML = `Saldo aplikasi per ${esc(tgl)}: <b>${rp(app)}</b><br>${a.Jenis === 'Tunai' ? 'Uang fisik' : 'Saldo bank'}: <b>${rp(bank)}</b><br>` +
       (d === 0 ? '<b>✓ Cocok</b>' : `<b>Selisih ${d > 0 ? '+' : ''}${rp(d)}</b> — ${d > 0 ? 'ada uang masuk yang belum tercatat' : 'ada pengeluaran/biaya yang belum tercatat'}.`);
     $('#cAksi').innerHTML = d === 0 ? '<button class="btn primary block" id="cOk">✓ Tandai cocok</button>' :
       `<p class="small muted">Sebaiknya cari dulu transaksi yang terlewat. Jika tidak ketemu, buat penyesuaian (tidak dihitung sebagai belanja).</p>
