@@ -895,7 +895,7 @@ function renderAtur() {
   renderBuku();
   $('#aUser').textContent = S.user.nama; $('#aPeran').textContent = S.user.peran;
   $('#aEmail').textContent = S.user.email;
-  $('#aAIInfo').textContent = S.conf.aiAktif ? `AI aktif (${S.conf.model})` : 'AI belum aktif — kepala keluarga perlu mengisi kunci Gemini di bawah.';
+  $('#aAIInfo').textContent = S.conf.aiAktif ? `AI aktif (model: ${Store.modelAktif || S.conf.model}; otomatis pindah ke model lain bila tidak tersedia)` : 'AI belum aktif — kepala keluarga perlu mengisi kunci Gemini di bawah.';
   const saldo = hitungSaldo(S.akun, S.tx);
   const bolehUbahAkun = (a) => isAdmin() || String(a.Pemilik || '').toLowerCase() === S.user.email;
   $('#aAkun').innerHTML = S.akun.map((a) => `<div class="item" data-sheet="Akun" data-id="${a.ID}" ${bolehUbahAkun(a) ? '' : 'data-ro="1"'}>

@@ -241,7 +241,7 @@ const Store = (() => {
     ['Gaji', 'Honor & Tunjangan', 'Usaha', 'Hadiah', KAT_BUNGA, KAT_PENYESUAIAN + ' (Masuk)', 'Lain-lain (Masuk)']
       .forEach((n) => k.push({ ID: id_(), Nama: n, Tipe: 'Pemasukan', Anggaran: 0, Aktif: true }));
     return {
-      Pengaturan: [{ Kunci: 'GEMINI_MODEL', Nilai: 'gemini-2.5-flash', Keterangan: 'Model Gemini' },
+      Pengaturan: [{ Kunci: 'GEMINI_MODEL', Nilai: '', Keterangan: 'Kosongkan = otomatis memilih model yang tersedia. Isi (boleh beberapa, pisahkan koma) untuk mendahulukan model tertentu.' },
         { Kunci: 'GEMINI_API_KEY', Nilai: '', Keterangan: 'Kunci Gemini keluarga (terlihat oleh anggota)' },
         { Kunci: 'FOLDER_BUKTI_ID', Nilai: buku.folderId, Keterangan: 'Folder Drive bukti transaksi' },
         { Kunci: 'FOLDER_UTAMA_ID', Nilai: buku.indukId || '', Keterangan: 'Folder induk buku keuangan (berisi spreadsheet & folder bukti)' }],
@@ -360,7 +360,7 @@ const Store = (() => {
       transaksi: db.Transaksi.rows.filter((r) => !bool_(r.Dihapus)).map(clean),
       pengguna: db.Pengguna.rows.map((r) => ({ ID: r.ID, Email: r.Email, Nama: r.Nama, Peran: r.Peran, Aktif: bool_(r.Aktif) })),
       pengaturan: {
-        namaAplikasi: buku.nama || 'Keuangan Keluarga', model: c.GEMINI_MODEL || 'gemini-2.5-flash', aiAktif: !!c.GEMINI_API_KEY,
+        namaAplikasi: buku.nama || 'Keuangan Keluarga', model: modelAktif || (c.GEMINI_MODEL && c.GEMINI_MODEL !== MODEL_LAMA_DEFAULT ? c.GEMINI_MODEL : 'otomatis'), aiAktif: !!c.GEMINI_API_KEY,
         urlSheet: buku.url, katBiayaBank: KAT_BIAYA_BANK, katBunga: KAT_BUNGA, katPenyesuaian: KAT_PENYESUAIAN, pos: POS,
         buku: { id: buku.id, folderId: buku.folderId, indukId: buku.indukId, nama: buku.nama, undangan: linkUndangan(),
           urlSheet: buku.url,
@@ -601,23 +601,75 @@ const Store = (() => {
   }
 
   // ------------------------------------------------------------ Gemini (langsung dari browser, kunci milik keluarga)
+  // Urutan model yang dicoba. Model yang sudah dihentikan Google, tidak tersedia untuk kunci ini,
+  // atau sedang kehabisan kuota otomatis dilewati dan model berikutnya dicoba.
+  const DEFAULT_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash',
+    'gemini-3.6-flash', 'gemini-3-flash', 'gemini-2.5-flash', 'gemini-4-hydrogen'];
+  const MODEL_LAMA_DEFAULT = 'gemini-2.5-flash';           // nilai bawaan versi lama di sheet Pengaturan; bukan pilihan pengguna
+  let modelAktif = lsGet('kk_gemini_model') || '';
+  const GEM = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+  /** Daftar model yang benar-benar tersedia untuk kunci ini (disimpan 24 jam). null bila tidak bisa dicek. */
+  async function modelTersedia(key) {
+    const cache = lsGet('kk_gemini_tersedia');
+    if (cache && cache.k === key.slice(-6) && Date.now() - cache.t < 864e5) return cache.list;
+    try {
+      const r = await fetch(`${GEM}?pageSize=1000`, { headers: { 'x-goog-api-key': key } });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const list = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => String(m.name).replace(/^models\//, ''));
+      lsSet('kk_gemini_tersedia', { k: key.slice(-6), t: Date.now(), list });
+      return list;
+    } catch (e) { return null; }
+  }
+  async function urutanModel(c) {
+    const pilihan = String(c.GEMINI_MODEL || '').trim();
+    const pref = pilihan && pilihan !== MODEL_LAMA_DEFAULT ? pilihan.split(',').map((x) => x.trim()).filter(Boolean) : [];
+    let urut = [...new Set([...pref, modelAktif, ...DEFAULT_GEMINI_MODELS].filter(Boolean))];
+    const ada = await modelTersedia(c.GEMINI_API_KEY);
+    if (ada && ada.length) {
+      const saring = urut.filter((m) => ada.includes(m));
+      if (saring.length) urut = saring;   // bila tak ada yang cocok, tetap coba semuanya
+    }
+    return urut;
+  }
+  /** Kesalahan yang berarti "coba model lain", bukan kesalahan kunci/permintaan. */
+  function cobaLain(status, pesan) {
+    if (status === 404 || status === 429 || status >= 500) return true;
+    if (/api key|api_key|permission denied for api key|billing/i.test(pesan) && !/model/i.test(pesan)) return false;
+    return /not found|not supported|deprecat|no longer|retired|discontinued|unavailable|not available|is not supported for generateContent|model/i.test(pesan);
+  }
   async function gemini(parts) {
     const c = conf();
     if (!c.GEMINI_API_KEY) err('Kunci Gemini keluarga belum diisi (menu Atur).');
-    const model = c.GEMINI_MODEL || 'gemini-2.5-flash';
-    let res;
-    try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } })
-      });
-    } catch (e) { err('Tidak bisa menghubungi Gemini.'); }
-    if (res.status === 429) err('Kuota Gemini gratis sedang habis/terlalu cepat. Tunggu sebentar atau isi manual.');
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) err('Gemini error ' + res.status + ': ' + ((j.error && j.error.message) || '').slice(0, 160));
-    const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((x) => x.text || '').join('');
-    try { return JSON.parse(txt.replace(/^\s*```(json)?/, '').replace(/```\s*$/, '').trim()); }
-    catch (e) { err('Jawaban AI tidak bisa dibaca. Coba ulangi.'); }
+    const daftar = await urutanModel(c);
+    let terakhir = '', kuota = false;
+    for (const model of daftar) {
+      let res;
+      try {
+        res = await fetch(`${GEM}/${encodeURIComponent(model)}:generateContent`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.GEMINI_API_KEY },
+          body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } })
+        });
+      } catch (e) { err('Tidak bisa menghubungi Gemini. Periksa internet.'); }
+      const j = await res.json().catch(() => ({}));
+      const pesan = (j.error && j.error.message) || '';
+      if (!res.ok) {
+        if (res.status === 429) kuota = true;
+        terakhir = `${model}: ${res.status} ${pesan.slice(0, 120)}`;
+        if (cobaLain(res.status, pesan)) { console.warn('[Gemini] lewati', terakhir); continue; }
+        if (res.status === 400 && /api key/i.test(pesan)) err('Kunci Gemini tidak valid. Periksa kembali di menu Atur.');
+        err('Gemini error ' + res.status + ': ' + pesan.slice(0, 160));
+      }
+      if (model !== modelAktif) { modelAktif = model; lsSet('kk_gemini_model', model); }
+      const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((x) => x.text || '').join('');
+      try { return JSON.parse(txt.replace(/^\s*```(json)?/, '').replace(/```\s*$/, '').trim()); }
+      catch (e) { err('Jawaban AI tidak bisa dibaca. Coba ulangi.'); }
+    }
+    localStorage.removeItem('kk_gemini_model'); modelAktif = '';
+    if (kuota) err('Kuota Gemini gratis sedang habis di semua model. Tunggu beberapa menit atau isi manual.');
+    err('Tidak ada model Gemini yang bisa dipakai dengan kunci ini (terakhir: ' + terakhir + ').');
   }
   function konteks() {
     const akun = db.Akun.rows.filter((r) => bool_(r.Aktif)), kat = db.Kategori.rows.filter((r) => bool_(r.Aktif)), biaya = db.Biaya.rows.filter((r) => bool_(r.Aktif));
@@ -763,5 +815,5 @@ const Store = (() => {
   }
 
   return { init, login, logout, call, buatBuku, pilihFolder, idDariLink, cariBuku, bukaDariPicker, lupakanBuku,
-    get me() { return me; }, get buku() { return buku; }, _db: db, _angka: angka };
+    get me() { return me; }, get modelAktif() { return modelAktif; }, get buku() { return buku; }, _db: db, _angka: angka };
 })();

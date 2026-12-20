@@ -173,6 +173,7 @@ Lakukan setelah uji coba lancar.
 | Anggota melihat *"Belum terdaftar"* | Login dengan email berbeda dari yang didaftarkan | Ganti akun Google, atau daftarkan email yang benar |
 | Anggota bisa login tapi buku tidak terbuka | Belum mencentang spreadsheet (dan folder) di jendela Picker | Buka lagi link undangan › **Buka buku keluarga** › centang keduanya |
 | Fitur AI: *"Kuota Gemini…"* | Batas tingkat gratis tercapai | Tunggu beberapa menit, atau isi manual |
+| Fitur AI: model sudah tidak bisa dipakai (mis. *gemini-2.5-flash*) | Google menghentikan atau membatasi model tersebut | Tidak perlu tindakan: aplikasi otomatis mencoba daftar model (3.5-flash-lite → 3.1-flash-lite → 2.5-flash-lite → 3.8-flash → 3.6-flash → 3-flash → 2.5-flash → 4-hydrogen) dan mengingat yang berhasil. Untuk mendahulukan model tertentu, isi `GEMINI_MODEL` di sheet *Pengaturan* (boleh beberapa, pisahkan koma). Daftar bawaan ada di `store.js` (`DEFAULT_GEMINI_MODELS`). |
 | Fitur AI: *"Gemini error 400/403"* | Kunci Gemini salah atau tidak aktif | Buat ulang kunci di aistudio.google.com/apikey, lalu simpan di Atur |
 | Registry tidak mencatat | `CLIENT_ID` di registry berbeda, akses bukan *Anyone*, atau lupa *New version* | Bagian E langkah 3–4 & 6 |
 | Perubahan kode tidak muncul di HP | Cache aplikasi | Tutup aplikasi sepenuhnya lalu buka lagi. Bila masih, hapus data situs di pengaturan browser |
