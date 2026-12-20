@@ -277,12 +277,12 @@ const Store = (() => {
     const ss = await gfetch(SH, { body: { properties: { title: judul, locale: 'id_ID', timeZone: 'Asia/Jakarta' },
       sheets: Object.keys(SHEETS).map((t, i) => ({ properties: { title: t, index: i, gridProperties: { frozenRowCount: 1 } } })) } });
     buku.id = ss.spreadsheetId;
-    // Struktur: 📁 <folder pilihan pengguna> / { 📊 spreadsheet, 📁 Bukti Transaksi }
-    // lokasi.id === 'root' hanya bila pengguna sengaja memilih "folder utama": dibuatkan folder baru di sana.
-    if (lokasi.id === 'root') {
-      const induk = await gfetch(DRV + '?fields=id&supportsAllDrives=true', { body: { name: judul, mimeType: 'application/vnd.google-apps.folder' } });
-      buku.indukId = induk.id;
-    } else buku.indukId = lokasi.id;
+    // Struktur: 📁 <folder pilihan pengguna> / 📁 <judul> / { 📊 spreadsheet, 📁 Bukti Transaksi }
+    // Selalu dibuat subfolder khusus aplikasi, sehingga hanya subfolder ini yang dibagikan ke anggota;
+    // file lain di folder pilihan pengguna tidak ikut terbagi.
+    const induk = await gfetch(DRV + '?fields=id&supportsAllDrives=true', { body: { name: judul, mimeType: 'application/vnd.google-apps.folder',
+      ...(lokasi.id === 'root' ? {} : { parents: [lokasi.id] }) } });
+    buku.indukId = induk.id;
     const f = await gfetch(DRV + '?fields=id&supportsAllDrives=true', { body: { name: 'Bukti Transaksi', mimeType: 'application/vnd.google-apps.folder', parents: [buku.indukId] } });
     buku.folderId = f.id;
     const asal = await gfetch(`${DRV}/${buku.id}?fields=parents&supportsAllDrives=true`);

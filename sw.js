@@ -1,5 +1,5 @@
 // Cache tampilan aplikasi agar cepat dibuka. Data selalu diambil dari server.
-const CACHE = 'keuangan-rilis-3';
+const CACHE = 'keuangan-rilis-4';
 const ASET = ['./', 'index.html', 'app.html', 'page.css', 'privasi.html', 'ketentuan.html', 'bantuan.html', 'style.css', 'app.js', 'config.js', 'store.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASET))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

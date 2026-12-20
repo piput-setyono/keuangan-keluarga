@@ -244,10 +244,12 @@ function pasangLogin() {
   $('#btnMasuk').onclick = () => aksiLogin(async () => { await Store.login('select_account'); await masukBuku(); });
   $('#btnLanjut').onclick = () => aksiLogin(async () => { await Store.login(''); await masukBuku(); });
   let lokasi = null;
+  const judulBuku = () => { const n = $('#lgKeluarga').value.trim() || 'Keluarga …'; return /^keluarga\b/i.test(n) ? 'Keuangan ' + n : 'Keuangan Keluarga ' + n; };
+  $('#lgKeluarga').addEventListener('input', () => lokasi && setLokasi(lokasi));
   const setLokasi = (l) => {
     lokasi = l;
     $('#lgLokasi').className = 'lokasi-pilih' + (l ? '' : ' kosong');
-    $('#lgLokasi').innerHTML = l ? `📁 <b>${esc(l.nama)}</b><br><span class="muted small">${l.id === 'root' ? 'Akan dibuat folder baru di My Drive' : 'Spreadsheet & folder Bukti Transaksi dibuat di dalam folder ini'}</span>` : '📁 Belum dipilih';
+    $('#lgLokasi').innerHTML = l ? `📁 <b>${esc(l.nama)}</b><br><span class="muted small">Di dalamnya dibuat folder khusus <b>${esc(judulBuku())}</b> berisi spreadsheet & folder Bukti Transaksi. Hanya folder khusus ini yang dibagikan ke anggota.</span>` : '📁 Belum dipilih';
     $('#btnBuat').disabled = !l;
   };
   $('#btnPilihFolder').onclick = () => aksiLogin(async () => setLokasi(await Store.pilihFolder('')));
