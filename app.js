@@ -261,7 +261,7 @@ function pasangLogin() {
   $('#btnFolderUtama').onclick = (e) => { e.preventDefault(); setLokasi({ id: 'root', nama: 'My Drive (folder utama)' }); };
   $('#btnBuat').onclick = () => aksiLogin(async () => {
     const nama = $('#lgKeluarga').value.trim();
-    if (!nama) throw new Error('Isi nama keluarga, mis. "Keluarga Setyono".');
+    if (!nama) throw new Error('Isi nama keluarga, mis. "Keluarga Anonim".');
     if (!lokasi) throw new Error('Pilih dulu lokasi folder di Google Drive.');
     await Store.buatBuku(nama, lokasi); await bukaBuku();
     toast('Buku keuangan dibuat di folder ' + lokasi.nama + ' ✓');
