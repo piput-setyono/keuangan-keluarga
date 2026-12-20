@@ -1,5 +1,5 @@
 /**
- * REGISTRY KEPALA KELUARGA (opsional) — milik pengelola aplikasi: PT Naredu Futura Prima Solusi.
+ * REGISTRY KEPALA KELUARGA (opsional) — milik pengelola aplikasi: Naredu Digital Solutions (unit usaha PT Naredu Futura Prima Solusi).
  * Hanya mencatat SIAPA yang mendaftar sebagai kepala keluarga.
  * TIDAK menerima/menyimpan data keuangan, ID spreadsheet, atau anggota keluarga.
  *
